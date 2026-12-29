@@ -14,6 +14,10 @@ import {
 import * as Fs from 'fs'
 
 import { AppWindow } from './app-window'
+import {
+  startWattToolkitAcceleration,
+  stopWattToolkitAcceleration,
+} from './watt-toolkit'
 import { buildDefaultMenu, getAllMenuItems } from './menu'
 import { translateDialogOptions } from '../lib/zh-cn/translate'
 import { shellNeedsPatching, updateEnvironmentForProcess } from '../lib/shell'
@@ -125,6 +129,11 @@ if (__DARWIN__) {
 if (__WIN32__ && __DEV__) {
   app.setAppUserModelId('com.squirrel.GitHubDesktop.GitHubDesktop')
 }
+
+app.on('will-quit', () => {
+  // 退出时关闭本次会话开启的 Watt Toolkit GitHub 加速
+  stopWattToolkitAcceleration()
+})
 
 app.on('window-all-closed', () => {
   // If we don't subscribe to this event and all windows are closed, the default
@@ -322,9 +331,12 @@ function handleCLIAction(action: CLIAction) {
  */
 function setAsDefaultProtocolClient(protocol: string) {
   if (__WIN32__) {
-    app.setAsDefaultProtocolClient(protocol, process.execPath, [
-      protocolLauncherArg,
-    ])
+    // 源码方式运行（electron.exe + 应用目录）时，注册的打开命令必须带上应用目录，
+    // 否则登录回调等协议请求会被 Electron 误当作应用路径而报错。
+    const args = process.defaultApp
+      ? [app.getAppPath(), protocolLauncherArg]
+      : [protocolLauncherArg]
+    app.setAsDefaultProtocolClient(protocol, process.execPath, args)
   } else {
     app.setAsDefaultProtocolClient(protocol)
   }
@@ -347,6 +359,9 @@ app.on('ready', () => {
   possibleProtocols.forEach(protocol => setAsDefaultProtocolClient(protocol))
 
   createWindow()
+
+  // 启动客户端时同步开启 Watt Toolkit 的 GitHub 加速（未安装时静默跳过）
+  startWattToolkitAcceleration()
 
   const orderedWebRequest = new OrderedWebRequest(
     session.defaultSession.webRequest
