@@ -269,11 +269,9 @@ export class SelectedCommits extends React.Component<
 
   private renderFileHeader() {
     const fileCount = this.props.changesetData.files.length
-    const filesPlural = fileCount === 1 ? 'file' : 'files'
+    // 汉化版：数量与“已更改文件”整句输出，避免英文复数拼接
     return (
-      <div className="file-list-header">
-        {fileCount} changed {filesPlural}
-      </div>
+      <div className="file-list-header">{fileCount} 个文件已更改</div>
     )
   }
 

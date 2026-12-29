@@ -8,6 +8,7 @@ import { MenuLabelsEvent } from '../../models/menu-labels'
 import * as ipcWebContents from '../ipc-webcontents'
 import { mkdir } from 'fs/promises'
 import { buildTestMenu } from './build-test-menu'
+import { translateMenuTemplate } from '../../lib/zh-cn/translate'
 
 const createPullRequestLabel = __DARWIN__
   ? 'Create Pull Request'
@@ -36,7 +37,9 @@ export const separator: Electron.MenuItemConstructorOptions = {
 }
 
 export function buildDefaultMenu(params: MenuLabelsEvent): Electron.Menu {
-  return Menu.buildFromTemplate(buildDefaultMenuTemplate(params))
+  return Menu.buildFromTemplate(
+    translateMenuTemplate(buildDefaultMenuTemplate(params))
+  )
 }
 
 export function buildDefaultMenuTemplate({

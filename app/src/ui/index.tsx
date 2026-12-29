@@ -78,6 +78,7 @@ import * as ipcRenderer from '../lib/ipc-renderer'
 import { migrateRendererGUID } from '../lib/get-renderer-guid'
 import { initializeRendererNotificationHandler } from '../lib/notifications/notification-handler'
 import { Grid } from 'react-virtualized'
+import { installChineseTranslation } from './lib/zh-cn-dom'
 import { NotificationsDebugStore } from '../lib/stores/notifications-debug-store'
 import { trampolineServer } from '../lib/trampoline/trampoline-server'
 import { TrampolineCommandIdentifier } from '../lib/trampoline/trampoline-command'
@@ -421,6 +422,9 @@ ipcRenderer.on('cli-action', (_, action) =>
     delete types?.[k]
   })
 })(Grid.defaultProps, Grid.propTypes)
+
+// 安装简体中文界面翻译（详见 app/src/lib/zh-cn）
+installChineseTranslation()
 
 ReactDOM.render(
   <App

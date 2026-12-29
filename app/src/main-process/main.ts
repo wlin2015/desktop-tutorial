@@ -15,6 +15,7 @@ import * as Fs from 'fs'
 
 import { AppWindow } from './app-window'
 import { buildDefaultMenu, getAllMenuItems } from './menu'
+import { translateDialogOptions } from '../lib/zh-cn/translate'
 import { shellNeedsPatching, updateEnvironmentForProcess } from '../lib/shell'
 import { parseAppURL } from '../lib/parse-app-url'
 import {
@@ -666,10 +667,11 @@ app.on('ready', () => {
       cancelId: 1,
       noLink: true,
     }
+    const localizedOptions = translateDialogOptions(options)
     const result =
       window === null
-        ? await dialog.showMessageBox(options)
-        : await dialog.showMessageBox(window, options)
+        ? await dialog.showMessageBox(localizedOptions)
+        : await dialog.showMessageBox(window, localizedOptions)
 
     return result.response === 0
   })

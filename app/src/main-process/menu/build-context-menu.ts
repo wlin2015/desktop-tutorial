@@ -1,5 +1,6 @@
 import { ISerializableMenuItem } from '../../lib/menu-item'
 import { Menu, MenuItem } from 'electron'
+import { translate } from '../../lib/zh-cn/translate'
 
 /**
  * Gets a value indicating whether or not two roles are considered
@@ -24,7 +25,9 @@ function getEditMenuItems(): ReadonlyArray<MenuItem> {
   // We don't use styled inputs anywhere at the moment
   // so let's skip this for now and when/if we do we
   // can make it configurable from the callee
-  return items.filter(x => !roleEquals(x.role, 'pasteandmatchstyle'))
+  return items
+    .filter(x => !roleEquals(x.role, 'pasteandmatchstyle'))
+    .map(x => new MenuItem({ role: x.role, label: translate(x.label) }))
 }
 
 /**
@@ -81,7 +84,7 @@ function buildRecursiveContextMenu(
 
       menu.append(
         new MenuItem({
-          label: item.label,
+          label: typeof item.label === 'string' ? translate(item.label) : item.label,
           type: item.type,
           checked: item.checked,
           enabled: item.enabled,

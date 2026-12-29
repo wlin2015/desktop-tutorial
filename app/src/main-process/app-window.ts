@@ -27,7 +27,7 @@ import {
   terminateDesktopNotifications,
 } from './notifications'
 import { addTrustedIPCSender } from './trusted-ipc-sender'
-import { getUpdaterGUID } from '../lib/get-updater-guid'
+import { translateDialogOptions } from '../lib/zh-cn/translate'
 import { CLIAction } from '../lib/cli-action'
 
 export class AppWindow {
@@ -447,12 +447,13 @@ export class AppWindow {
   }
 
   public async checkForUpdates(url: string) {
-    try {
-      autoUpdater.setFeedURL({ url: await trySetUpdaterGuid(url) })
-      autoUpdater.checkForUpdates()
-    } catch (e) {
-      return e
-    }
+    // 汉化版：禁用自动更新，避免官方更新覆盖中文本地化文件。
+    // 直接通知渲染进程“已是最新版本”，界面不显示更新横幅。
+    this.isDownloadingUpdate = false
+    ipcWebContents.send(
+      this.window.webContents,
+      'auto-updater-update-not-available'
+    )
     return undefined
   }
 
@@ -498,7 +499,7 @@ export class AppWindow {
   public async showSaveDialog(options: Electron.SaveDialogOptions) {
     const { canceled, filePath } = await dialog.showSaveDialog(
       this.window,
-      options
+      translateDialogOptions(options)
     )
     return !canceled && filePath !== undefined ? filePath : null
   }
@@ -507,22 +508,11 @@ export class AppWindow {
    * Method to show the open dialog and return the first file path it returns.
    */
   public async showOpenDialog(options: Electron.OpenDialogOptions) {
-    const { filePaths } = await dialog.showOpenDialog(this.window, options)
+    const { filePaths } = await dialog.showOpenDialog(
+      this.window,
+      translateDialogOptions(options)
+    )
     return filePaths.length > 0 ? filePaths[0] : null
   }
 }
 
-const trySetUpdaterGuid = async (url: string) => {
-  try {
-    const id = await getUpdaterGUID()
-    if (!id) {
-      return url
-    }
-
-    const parsed = new URL(url)
-    parsed.searchParams.set('guid', id)
-    return parsed.toString()
-  } catch {
-    return url
-  }
-}
